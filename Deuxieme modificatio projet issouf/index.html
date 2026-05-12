@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIFOP — Plateforme de Formation en Ligne</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  --nav-h:64px;
+  --sidebar-w:300px;
+  /* Palette proche OpenClassrooms : fond sombre, texte clair, accent orange */
+  --c-bg:#0b1220;
+  --c-bg2:#0f1b31;
+  --c-bg3:#162642;
+  --c-surface:#0f1b31;
+  --c-border:rgba(148,163,184,0.22);
+  --c-text:#eaf2ff;
+  --c-muted:#a7b4d1;
+  --c-dim:#6b7a99;
+
+  /* Accent principal OC (orange) */
+  --c-green:#ff7a18;
+  --c-green-dark:#e56a10;
+  --c-green-bg:rgba(255,122,24,0.14);
+  --c-green-bg2:rgba(255,122,24,0.08);
+
+  /* Secondaires */
+  --c-gold:#f59e0b;
+  --c-blue:#38bdf8;
+  --c-red:#fb7185;
+  --c-purple:#a78bfa;
+
+  --radius:10px;
+  --radius-lg:16px;
+  --shadow:0 10px 30px rgba(0,0,0,0.45);
+  --shadow-soft:0 6px 18px rgba(0,0,0,0.28);
+  --ring:0 0 0 3px rgba(255,122,24,0.25);
+}
+body{font-family:'Sora',sans-serif;background:var(--c-bg);color:var(--c-text);min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:'Sora',sans-serif;cursor:pointer;border:none;outline:none}
+input,textarea,select{font-family:'Sora',sans-serif}
+img{max-width:100%;display:block}
+
+/* ═══════ PAGES SPA ═══════ */
+.vue{display:none}
+.vue.active{display:block}
+
+/* ═══════ NAVBAR GLOBALE ═══════ */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:900;
+  height:var(--nav-h);
+  background:var(--c-bg);
+  border-bottom:1px solid var(--c-border);
+  display:flex;align-items:center;gap:0;
+  padding:0 24px;
+}
+.nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0;margin-right:20px}
+.nav-logo-badge{
+  width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Serif Display',serif;font-size:15px;color:#fff;font-weight:400;
+}
+.nav-logo-text{font-size:16px;font-weight:700;color:var(--c-text)}
+.nav-logo-sub{font-size:10px;color:var(--c-green);font-weight:500;letter-spacing:1.5px;text-transform:uppercase;margin-top:1px}
+
+/* Barre de recherche */
+.nav-search{
+  flex:1;max-width:480px;
+  display:flex;align-items:center;gap:10px;
+  background:var(--c-bg2);border:1px solid var(--c-border);border-radius:50px;
+  padding:0 18px;height:40px;transition:border-color .2s;
+}
+.nav-search:focus-within{border-color:var(--c-green)}
+.nav-search input{flex:1;background:none;border:none;outline:none;color:var(--c-text);font-size:14px}
+.nav-search input::placeholder{color:var(--c-dim)}
+.nav-search svg{width:16px;height:16px;stroke:var(--c-dim)}
+
+/* Liens nav */
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:24px}
+.nav-link{
+  color:var(--c-muted);font-size:14px;font-weight:500;
+  padding:8px 14px;border-radius:var(--radius);cursor:pointer;transition:all .2s;
+  white-space:nowrap;
+}
+.nav-link:hover{color:var(--c-text);background:var(--c-bg2)}
+.nav-link.active{color:var(--c-green)}
+
+.nav-right{display:flex;align-items:center;gap:12px;margin-left:auto;flex-shrink:0}
+
+/* Bouton connexion */
+.btn-connexion{
+  background:none;border:1.5px solid var(--c-border);color:var(--c-text);
+  padding:8px 18px;border-radius:50px;font-size:14px;font-weight:600;
+  transition:all .2s;cursor:pointer;
+}
+.btn-connexion:hover{border-color:var(--c-green);color:var(--c-green)}
+.btn-inscrire{
+  background:var(--c-green);color:#fff;
+  padding:8px 20px;border-radius:50px;font-size:14px;font-weight:700;
+  transition:all .2s;cursor:pointer;border:none;
+}
+.btn-inscrire:hover{background:var(--c-green-dark);transform:translateY(-1px)}
+
+/* Avatar utilisateur */
+.nav-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--c-green),var(--c-blue));
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#fff;cursor:pointer;
+  border:2px solid var(--c-green);
+  position:relative;
+}
+.nav-avatar-menu{
+  display:none;position:absolute;top:calc(100% + 8px);right:0;
+  background:var(--c-surface);border:1px solid var(--c-border);
+  border-radius:var(--radius-lg);padding:8px;min-width:200px;
+  box-shadow:var(--shadow);z-index:999;
+}
+.nav-avatar-menu.open{display:block}
+.avatar-menu-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:var(--radius);color:var(--c-muted);font-size:14px;cursor:pointer;
+  transition:all .2s;
+}
+.avatar-menu-item:hover{background:var(--c-bg2);color:var(--c-text)}
+.avatar-menu-item svg{width:16px;height:16px;stroke:currentColor}
+.avatar-menu-sep{height:1px;background:var(--c-border);margin:4px 0}
+
+/* ═══════ BOUTONS GÉNÉRAUX ═══════ */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;transition:all .25s;white-space:nowrap;border:none}
+.btn-primary{background:var(--c-green);color:#fff}
+.btn-primary:hover{background:var(--c-green-dark);transform:translateY(-2px);box-shadow:0 8px 20px rgba(34,197,94,0.3)}
+.btn-outline{background:none;border:1.5px solid var(--c-border);color:var(--c-text)}
+.btn-outline:hover{border-color:var(--c-green);color:var(--c-green)}
+.btn-ghost{background:var(--c-bg2);color:var(--c-muted)}
+.btn-ghost:hover{background:var(--c-bg3);color:var(--c-text)}
+.btn-sm{padding:8px 16px;font-size:13px}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.badge-green{background:var(--c-green-bg);color:var(--c-green)}
+.badge-gold{background:rgba(245,158,11,.12);color:var(--c-gold)}
+.badge-blue{background:rgba(59,130,246,.12);color:var(--c-blue)}
+.badge-purple{background:rgba(139,92,246,.12);color:var(--c-purple)}
+.badge-red{background:rgba(239,68,68,.12);color:var(--c-red)}
+
+/* ═══════ PAGE ACCUEIL ═══════ */
+.page-accueil{padding-top:var(--nav-h)}
+
+/* Hero */
+.hero{
+  background:var(--c-bg);
+  padding:80px 5% 70px;
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;min-height:520px;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 60% 50%,rgba(34,197,94,.08) 0%,transparent 60%);
+}
+.hero-contenu{position:relative;max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1.1fr 1fr;gap:80px;align-items:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--c-green-bg);border:1px solid rgba(34,197,94,.25);padding:5px 14px;border-radius:50px;margin-bottom:22px}
+.hero-eyebrow span{font-size:12px;font-weight:700;color:var(--c-green);letter-spacing:.5px}
+.hero-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--c-green)}
+.hero h1{font-size:clamp(32px,3.5vw,50px);font-weight:700;line-height:1.15;margin-bottom:18px}
+.hero h1 em{font-family:'DM Serif Display',serif;font-style:italic;color:var(--c-green)}
+.hero-sub{font-size:17px;color:var(--c-muted);line-height:1.7;margin-bottom:32px;max-width:500px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:44px}
+.hero-stats{display:flex;gap:32px;padding-top:32px;border-top:1px solid var(--c-border)}
+.hero-stat-num{font-size:28px;font-weight:700;color:var(--c-green)}
+.hero-stat-label{font-size:12px;color:var(--c-muted);margin-top:2px}
+
+/* Cartes hero droite */
+.hero-cartes{display:flex;flex-direction:column;gap:14px}
+.hero-course-card{
+  background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-lg);
+  padding:16px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;
+  transition:all .3s;
+}
+.hero-course-card:hover{border-color:var(--c-green);transform:translateX(4px)}
+.hero-course-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.hero-course-info{flex:1}
+.hero-course-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.hero-course-meta{font-size:12px;color:var(--c-muted)}
+.hero-course-arrow{color:var(--c-dim);font-size:18px;transition:color .2s}
+.hero-course-card:hover .hero-course-arrow{color:var(--c-green)}
+
+/* Barre de progression mini */
+.mini-progress{height:3px;background:var(--c-bg3);border-radius:10px;margin-top:8px;overflow:hidden}
+.mini-progress-fill{height:100%;background:var(--c-green);border-radius:10px;transition:width 1s ease}
+
+/* Section "Continuer" */
+.section{padding:60px 5%}
+.section-max{max-width:1200px;margin:0 auto}
+.section-titre{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.section-titre h2{font-size:22px;font-weight:700}
+.section-titre a{font-size:14px;color:var(--c-green);cursor:pointer}
+.section-titre a:hover{text-decoration:underline}
+
+/* Grille cours */
+.cours-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+
+/* Carte cours */
+.cours-card{
+  background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-lg);
+  overflow:hidden;cursor:pointer;transition:all .3s;
+}
+.cours-card:hover{transform:translateY(-5px);border-color:var(--c-green);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.cours-card-thumb{
+  height:160px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;font-size:52px;
+}
+.cours-card-thumb-bg{position:absolute;inset:0}
+.cours-card-thumb-emoji{position:relative;z-index:1}
+.cours-card-badge{position:absolute;top:10px;left:10px;z-index:2}
+.cours-card-duration{position:absolute;bottom:10px;right:10px;z-index:2;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:50px;font-size:11px;font-weight:600;backdrop-filter:blur(4px)}
+.cours-card-body{padding:18px}
+.cours-card-categorie{font-size:11px;font-weight:700;color:var(--c-green);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.cours-card-titre{font-size:15px;font-weight:700;line-height:1.35;margin-bottom:10px}
+.cours-card-instructor{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.instructor-avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--c-green),var(--c-blue));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.cours-card-instructor span{font-size:13px;color:var(--c-muted)}
+.cours-card-footer{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--c-border)}
+.cours-card-prix{font-size:18px;font-weight:700;color:var(--c-green)}
+.cours-card-prix span{font-size:12px;font-weight:400;color:var(--c-dim)}
+.cours-card-progress{margin-top:10px}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--c-muted);margin-bottom:5px}
+.progress-bar{height:4px;background:var(--c-bg3);border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;background:var(--c-green);border-radius:10px}
+
+/* Étoiles */
+.stars{display:flex;align-items:center;gap:3px}
+.star{color:var(--c-gold);font-size:12px}
+.stars-count{font-size:12px;color:var(--c-muted);margin-left:4px}
+
+/* ═══════ CATÉGORIES ═══════ */
+.categories-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.cat-card{
+  background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-lg);
+  padding:20px;text-align:center;cursor:pointer;transition:all .3s;
+}
+.cat-card:hover{border-color:var(--c-green);background:var(--c-green-bg2);transform:translateY(-3px)}
+.cat-icon{font-size:32px;margin-bottom:10px}
+.cat-name{font-size:13px;font-weight:700;margin-bottom:4px}
+.cat-count{font-size:11px;color:var(--c-muted)}
+
+/* ═══════ CATALOGUE ═══════ */
+.catalogue-layout{display:grid;grid-template-columns:260px 1fr;gap:28px;max-width:1200px;margin:0 auto}
+.catalogue-sidebar{flex-shrink:0}
+.filtre-bloc{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px}
+.filtre-titre{font-size:13px;font-weight:700;color:var(--c-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+.filtre-item{display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer;border-radius:var(--radius)}
+.filtre-item input[type=checkbox]{accent-color:var(--c-green);width:15px;height:15px;cursor:pointer;flex-shrink:0}
+.filtre-item label{font-size:14px;color:var(--c-muted);cursor:pointer;transition:color .2s;flex:1}
+.filtre-item:hover label{color:var(--c-text)}
+.filtre-count{font-size:12px;color:var(--c-dim)}
+
+.catalogue-main{}
+.catalogue-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.catalogue-titre{font-size:18px;font-weight:700}
+.catalogue-tri select{background:var(--c-surface);border:1px solid var(--c-border);color:var(--c-text);padding:8px 14px;border-radius:var(--radius);font-size:14px;cursor:pointer}
+
+/* ═══════ PAGE DÉTAIL COURS ═══════ */
+.detail-hero{
+  background:var(--c-bg2);border-bottom:1px solid var(--c-border);
+  padding:calc(var(--nav-h) + 40px) 5% 50px;
+}
+.detail-hero-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 380px;gap:60px;align-items:start}
+.detail-breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:13px;color:var(--c-muted)}
+.detail-breadcrumb span{cursor:pointer}
+.detail-breadcrumb span:hover{color:var(--c-green)}
+.detail-breadcrumb .sep{color:var(--c-dim)}
+.detail-hero h1{font-size:clamp(22px,3vw,36px);font-weight:700;line-height:1.25;margin-bottom:14px}
+.detail-hero h1 em{font-family:'DM Serif Display',serif;font-style:italic;color:var(--c-green)}
+.detail-desc{font-size:16px;color:var(--c-muted);line-height:1.7;margin-bottom:22px}
+.detail-meta-row{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.detail-meta-item{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--c-muted)}
+.detail-meta-item svg{width:16px;height:16px;stroke:var(--c-green);flex-shrink:0}
+.detail-instructor-row{display:flex;align-items:center;gap:12px;padding:16px;background:var(--c-bg);border:1px solid var(--c-border);border-radius:var(--radius-lg)}
+.detail-instructor-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0}
+.detail-instructor-name{font-size:15px;font-weight:700;margin-bottom:2px}
+.detail-instructor-role{font-size:13px;color:var(--c-muted)}
+
+/* Carte d'inscription */
+.detail-card{
+  background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-lg);
+  overflow:hidden;position:sticky;top:calc(var(--nav-h) + 20px);
+}
+.detail-card-thumb{
+  height:200px;display:flex;align-items:center;justify-content:center;
+  font-size:64px;position:relative;overflow:hidden;
+}
+.detail-card-thumb-bg{position:absolute;inset:0}
+.detail-card-thumb-emoji{position:relative;z-index:1}
+.detail-card-body{padding:22px}
+.detail-prix{font-size:36px;font-weight:700;color:var(--c-green);margin-bottom:4px}
+.detail-prix-fcfa{font-size:14px;color:var(--c-muted)}
+.detail-card-includes{margin:18px 0}
+.include-item{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--c-muted);padding:6px 0}
+.include-item svg{width:15px;height:15px;stroke:var(--c-green);flex-shrink:0}
+
+/* Contenu du cours */
+.detail-corps{max-width:1100px;margin:0 auto;padding:50px 5%;display:grid;grid-template-columns:1fr 380px;gap:60px}
+.detail-section-title{font-size:20px;font-weight:700;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--c-border)}
+
+/* Ce qu'on apprend */
+.apprentissage-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:32px}
+.apprentissage-item{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--c-muted);padding:8px}
+.apprentissage-item svg{width:16px;height:16px;stroke:var(--c-green);flex-shrink:0;margin-top:1px}
+
+/* Chapitres / Syllabus */
+.chapitre{border:1px solid var(--c-border);border-radius:var(--radius-lg);margin-bottom:10px;overflow:hidden}
+.chapitre-entete{
+  display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;
+  background:var(--c-surface);transition:background .2s;
+}
+.chapitre-entete:hover{background:var(--c-bg2)}
+.chapitre-num{width:30px;height:30px;border-radius:50%;background:var(--c-green-bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--c-green);flex-shrink:0}
+.chapitre-titre{flex:1;font-size:15px;font-weight:600}
+.chapitre-info{font-size:12px;color:var(--c-muted)}
+.chapitre-arrow{color:var(--c-dim);transition:transform .2s;font-size:18px}
+.chapitre.open .chapitre-arrow{transform:rotate(180deg)}
+.chapitre-lecons{display:none;border-top:1px solid var(--c-border)}
+.chapitre.open .chapitre-lecons{display:block}
+.lecon-item{
+  display:flex;align-items:center;gap:14px;padding:12px 20px;
+  border-bottom:1px solid var(--c-border);cursor:pointer;transition:background .2s;
+}
+.lecon-item:last-child{border-bottom:none}
+.lecon-item:hover{background:var(--c-bg2)}
+.lecon-icon{width:32px;height:32px;border-radius:8px;background:var(--c-bg3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lecon-icon svg{width:14px;height:14px;stroke:var(--c-muted)}
+.lecon-icon.done{background:var(--c-green-bg)}
+.lecon-icon.done svg{stroke:var(--c-green)}
+.lecon-titre{flex:1;font-size:14px;color:var(--c-muted)}
+.lecon-duration{font-size:12px;color:var(--c-dim)}
+.lecon-lock{font-size:14px;color:var(--c-dim)}
+
+/* ═══════ LECTEUR VIDÉO (vue apprenant) ═══════ */
+.player-layout{display:grid;grid-template-columns:1fr var(--sidebar-w);height:calc(100vh - var(--nav-h))}
+
+/* Sidebar playlist */
+.player-sidebar{
+  background:var(--c-surface);border-left:1px solid var(--c-border);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.player-sidebar-header{
+  padding:16px 20px;border-bottom:1px solid var(--c-border);flex-shrink:0;
+}
+.player-sidebar-header h3{font-size:14px;font-weight:700;margin-bottom:4px}
+.player-sidebar-header p{font-size:12px;color:var(--c-muted)}
+.player-sidebar-progress{margin-top:10px}
+.sidebar-progress-bar{height:4px;background:var(--c-bg3);border-radius:10px;overflow:hidden;margin-bottom:5px}
+.sidebar-progress-fill{height:100%;background:var(--c-green);border-radius:10px;transition:width 1s}
+.sidebar-progress-text{font-size:11px;color:var(--c-muted)}
+.player-sidebar-list{overflow-y:auto;flex:1}
+
+/* Chapitre dans sidebar */
+.sb-chapitre{border-bottom:1px solid var(--c-border)}
+.sb-chapitre-titre{
+  display:flex;align-items:center;gap:10px;padding:12px 18px;
+  font-size:12px;font-weight:700;color:var(--c-muted);text-transform:uppercase;letter-spacing:.8px;
+  background:var(--c-bg);
+}
+.sb-lecon{
+  display:flex;align-items:center;gap:12px;padding:11px 18px;
+  cursor:pointer;transition:background .2s;border-bottom:1px solid rgba(255,255,255,.03);
+}
+.sb-lecon:hover{background:var(--c-bg2)}
+.sb-lecon.active{background:var(--c-green-bg);border-left:3px solid var(--c-green)}
+.sb-lecon-num{font-size:11px;color:var(--c-dim);min-width:18px;text-align:center}
+.sb-lecon-info{flex:1;min-width:0}
+.sb-lecon-titre{font-size:13px;color:var(--c-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.sb-lecon.active .sb-lecon-titre{color:var(--c-green);font-weight:600}
+.sb-lecon-dur{font-size:11px;color:var(--c-dim)}
+.sb-lecon-check{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--c-border);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.sb-lecon-check.done{background:var(--c-green);border-color:var(--c-green)}
+.sb-lecon-check.done::after{content:'✓';font-size:10px;color:#fff;font-weight:700}
+
+/* Zone principale du lecteur */
+.player-main{display:flex;flex-direction:column;overflow:hidden;background:var(--c-bg)}
+
+/* Écran vidéo */
+.player-screen{
+  background:#000;position:relative;
+  flex:1;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+  /* Empêcher le téléchargement */
+  -webkit-user-select:none;user-select:none;
+}
+.player-screen::after{
+  /* Couche invisible qui bloque le clic droit */
+  content:'';position:absolute;inset:0;z-index:10;
+}
+.player-thumbnail{
+  position:absolute;inset:0;background-size:cover;background-position:center;
+  opacity:.4;transition:opacity .5s;
+}
+.player-play-big{
+  position:absolute;z-index:5;
+  width:80px;height:80px;border-radius:50%;
+  background:rgba(34,197,94,.9);border:3px solid rgba(255,255,255,.3);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:all .3s;
+}
+.player-play-big:hover{background:var(--c-green);transform:scale(1.1)}
+.player-play-big svg{width:32px;height:32px;fill:white;margin-left:4px}
+.player-title-overlay{
+  position:absolute;bottom:0;left:0;right:0;z-index:5;
+  background:linear-gradient(to top,rgba(0,0,0,.85),transparent);
+  padding:30px 24px 18px;
+}
+.player-title-overlay h3{font-size:17px;font-weight:700;color:#fff;margin-bottom:4px}
+.player-title-overlay p{font-size:13px;color:rgba(255,255,255,.6)}
+
+/* Barre de contrôles vidéo */
+.player-controls{
+  background:var(--c-bg2);border-top:1px solid var(--c-border);
+  padding:0 20px;height:60px;display:flex;align-items:center;gap:14px;flex-shrink:0;
+}
+.player-timeline{
+  flex:1;height:4px;background:var(--c-bg3);border-radius:10px;
+  cursor:pointer;position:relative;overflow:hidden;
+}
+.player-timeline-fill{height:100%;background:var(--c-green);border-radius:10px;pointer-events:none;transition:width .4s}
+.ctrl-btn{
+  background:none;border:none;color:var(--c-muted);cursor:pointer;
+  padding:6px;border-radius:var(--radius);transition:all .2s;display:flex;
+}
+.ctrl-btn:hover{background:var(--c-bg3);color:var(--c-text)}
+.ctrl-btn svg{width:20px;height:20px;stroke:currentColor}
+.ctrl-time{font-size:13px;color:var(--c-muted);white-space:nowrap}
+.ctrl-speed{
+  background:var(--c-green-bg);color:var(--c-green);border:none;
+  padding:4px 10px;border-radius:50px;font-size:12px;font-weight:700;cursor:pointer;
+  transition:all .2s;font-family:'Sora',sans-serif;
+}
+.ctrl-speed:hover{background:var(--c-green);color:#fff}
+.ctrl-vol{
+  background:none;border:none;color:var(--c-muted);cursor:pointer;
+  padding:6px;border-radius:var(--radius);transition:all .2s;
+}
+.ctrl-vol:hover{color:var(--c-text)}
+
+/* Barre sous le lecteur : notes / ressources */
+.player-tabs{
+  background:var(--c-bg);border-bottom:1px solid var(--c-border);
+  display:flex;padding:0 20px;flex-shrink:0;
+}
+.player-tab{
+  padding:12px 18px;font-size:13px;font-weight:600;color:var(--c-muted);
+  cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;
+}
+.player-tab.active{color:var(--c-green);border-bottom-color:var(--c-green)}
+.player-tab-content{padding:20px;overflow-y:auto;flex:1}
+
+/* Nav du player (en haut) */
+.player-nav{
+  background:var(--c-bg);border-bottom:1px solid var(--c-border);
+  display:flex;align-items:center;gap:16px;padding:0 20px;height:50px;flex-shrink:0;
+}
+.player-nav-titre{font-size:14px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-nav-progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--c-muted)}
+.player-nav-bar{width:100px;height:3px;background:var(--c-bg3);border-radius:10px;overflow:hidden}
+.player-nav-bar-fill{height:100%;background:var(--c-green);border-radius:10px}
+
+/* ═══════ DASHBOARD APPRENANT ═══════ */
+.dashboard-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - var(--nav-h));padding-top:var(--nav-h)}
+.dash-sidebar{
+  background:var(--c-surface);border-right:1px solid var(--c-border);
+  padding:28px 0;position:sticky;top:var(--nav-h);height:calc(100vh - var(--nav-h));overflow-y:auto;
+}
+.dash-sidebar-header{padding:0 20px 24px;border-bottom:1px solid var(--c-border);margin-bottom:20px}
+.dash-avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--c-green),var(--c-blue));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;margin-bottom:12px;border:3px solid var(--c-green-dark)}
+.dash-nom{font-size:16px;font-weight:700;margin-bottom:2px}
+.dash-email{font-size:12px;color:var(--c-muted)}
+.dash-sidebar-nav{}
+.dash-nav-item{
+  display:flex;align-items:center;gap:12px;padding:12px 20px;
+  color:var(--c-muted);font-size:14px;cursor:pointer;transition:all .2s;
+}
+.dash-nav-item:hover{background:var(--c-bg2);color:var(--c-text)}
+.dash-nav-item.active{background:var(--c-green-bg);color:var(--c-green);border-right:3px solid var(--c-green)}
+.dash-nav-item svg{width:18px;height:18px;stroke:currentColor;flex-shrink:0}
+.dash-nav-sep{height:1px;background:var(--c-border);margin:12px 20px}
+
+.dash-main{padding:32px 36px}
+.dash-welcome{margin-bottom:32px}
+.dash-welcome h1{font-size:26px;font-weight:700;margin-bottom:6px}
+.dash-welcome p{font-size:15px;color:var(--c-muted)}
+
+/* Cartes stats dashboard */
+.dash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:36px}
+.dash-stat-card{
+  background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-lg);
+  padding:20px;
+}
+.dash-stat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px}
+.dash-stat-num{font-size:28px;font-weight:700;margin-bottom:4px}
+.dash-stat-label{font-size:13px;color:var(--c-muted)}
+
+/* Cours en cours - dashboard */
+.mes-cours-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.mon-cours-card{
+  background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-lg);
+  overflow:hidden;cursor:pointer;transition:all .3s;
+}
+.mon-cours-card:hover{border-color:var(--c-green);transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.mon-cours-thumb{height:120px;display:flex;align-items:center;justify-content:center;font-size:40px;position:relative}
+.mon-cours-thumb-bg{position:absolute;inset:0}
+.mon-cours-thumb-emoji{position:relative;z-index:1}
+.mon-cours-body{padding:16px}
+.mon-cours-titre{font-size:14px;font-weight:700;margin-bottom:8px;line-height:1.3}
+.mon-cours-progress{margin-bottom:10px}
+.mon-cours-footer{display:flex;justify-content:space-between;align-items:center}
+.reprendre-btn{
+  background:var(--c-green);color:#fff;padding:7px 14px;border-radius:50px;
+  font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all .2s;
+  font-family:'Sora',sans-serif;
+}
+.reprendre-btn:hover{background:var(--c-green-dark)}
+
+/* Certificats */
+.certif-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.certif-card{
+  background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-lg);
+  padding:24px;text-align:center;
+  background:linear-gradient(135deg,rgba(34,197,94,.06),rgba(59,130,246,.06));
+}
+.certif-icon{font-size:40px;margin-bottom:12px}
+.certif-titre{font-size:15px;font-weight:700;margin-bottom:6px}
+.certif-date{font-size:12px;color:var(--c-muted);margin-bottom:16px}
+.certif-dl{
+  display:inline-flex;align-items:center;gap:6px;background:var(--c-green-bg);
+  color:var(--c-green);padding:8px 16px;border-radius:50px;font-size:13px;font-weight:700;cursor:pointer;
+}
+
+/* ═══════ CONNEXION / INSCRIPTION ═══════ */
+.auth-page{
+  min-height:100vh;display:grid;grid-template-columns:1fr 1fr;
+}
+.auth-left{
+  background:var(--c-bg2);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 5%;
+  position:relative;overflow:hidden;
+}
+.auth-left::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 60%,rgba(34,197,94,.12) 0%,transparent 60%);
+}
+.auth-left-content{position:relative;max-width:420px;width:100%}
+.auth-left-logo{display:flex;align-items:center;gap:10px;margin-bottom:48px;cursor:pointer}
+.auth-left h2{font-size:clamp(28px,3vw,40px);font-weight:700;line-height:1.2;margin-bottom:16px}
+.auth-left h2 em{font-family:'DM Serif Display',serif;font-style:italic;color:var(--c-green)}
+.auth-left p{font-size:16px;color:var(--c-muted);line-height:1.7;margin-bottom:32px}
+.auth-features{display:flex;flex-direction:column;gap:14px}
+.auth-feature{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--c-muted)}
+.auth-feature svg{width:20px;height:20px;stroke:var(--c-green);flex-shrink:0}
+
+.auth-right{display:flex;align-items:center;justify-content:center;padding:60px 5%;background:var(--c-bg)}
+.auth-form-box{width:100%;max-width:420px}
+.auth-form-box h3{font-size:26px;font-weight:700;margin-bottom:6px}
+.auth-form-box p{font-size:14px;color:var(--c-muted);margin-bottom:32px}
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:13px;font-weight:600;color:var(--c-muted);margin-bottom:7px;letter-spacing:.3px}
+.form-input{
+  width:100%;padding:13px 16px;border-radius:var(--radius);
+  border:1px solid var(--c-border);background:var(--c-bg2);
+  color:var(--c-text);font-size:15px;outline:none;transition:border-color .2s;
+  font-family:'Sora',sans-serif;
+}
+.form-input:focus{border-color:var(--c-green)}
+.form-input::placeholder{color:var(--c-dim)}
+.auth-erreur{
+  background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);
+  color:var(--c-red);padding:11px 16px;border-radius:var(--radius);
+  font-size:14px;margin-bottom:16px;display:none;
+}
+.auth-erreur.visible{display:block}
+.auth-switch{text-align:center;margin-top:20px;font-size:14px;color:var(--c-muted)}
+.auth-switch a{color:var(--c-green);cursor:pointer;font-weight:600}
+.auth-switch a:hover{text-decoration:underline}
+
+/* ═══════ NOTIFICATION TOAST ═══════ */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--c-surface);border:1px solid var(--c-border);
+  padding:14px 22px;border-radius:50px;font-size:14px;font-weight:600;
+  box-shadow:var(--shadow);z-index:9999;opacity:0;transition:all .4s;
+  display:flex;align-items:center;gap:10px;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.toast-success .toast-icon{background:var(--c-green);color:#fff}
+.toast-info .toast-icon{background:var(--c-blue);color:#fff}
+
+/* ═══════ RESPONSIVE ═══════ */
+@media(max-width:960px){
+  .hero-contenu{grid-template-columns:1fr;gap:30px}
+  .hero-cartes{display:none}
+  .catalogue-layout{grid-template-columns:1fr}
+  .catalogue-sidebar{display:none}
+  .detail-hero-inner{grid-template-columns:1fr}
+  .detail-corps{grid-template-columns:1fr}
+  .detail-card{position:static}
+  .player-layout{grid-template-columns:1fr}
+  .player-sidebar{display:none}
+  .dashboard-layout{grid-template-columns:1fr}
+  .dash-sidebar{display:none}
+  .auth-page{grid-template-columns:1fr}
+  .auth-left{display:none}
+  .dash-stats{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ NAVBAR ═══════════ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo" onclick="showVue('accueil')">
+    <div class="nav-logo-badge">CF</div>
+    <div>
+      <div class="nav-logo-text">CIFOP</div>
+      <div class="nav-logo-sub">Bamako</div>
+    </div>
+  </div>
+
+  <div class="nav-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Rechercher une formation…" id="nav-search-input" oninput="rechercheNav()">
+  </div>
+
+  <div class="nav-links" id="nav-links">
+    <a class="nav-link active" id="nl-accueil"   onclick="showVue('accueil')">Accueil</a>
+    <a class="nav-link"        id="nl-catalogue"  onclick="showVue('catalogue')">Formations</a>
+    <a class="nav-link"        id="nl-paths"      onclick="showVue('parcours')">Parcours</a>
+  </div>
+
+  <div class="nav-right">
+    <div id="nav-auth-btns">
+      <button class="btn-connexion" onclick="showVue('connexion')" style="margin-right:8px">Se connecter</button>
+      <button class="btn-inscrire"  onclick="showVue('inscription')">S'inscrire</button>
+    </div>
+    <div id="nav-user-zone" style="display:none;position:relative">
+      <div class="nav-avatar" id="nav-avatar-btn" onclick="toggleAvatarMenu()">
+        <span id="nav-avatar-initiale">A</span>
+      </div>
+      <div class="nav-avatar-menu" id="avatar-menu">
+        <div class="avatar-menu-item" onclick="showVue('dashboard');toggleAvatarMenu()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Mon tableau de bord
+        </div>
+        <div class="avatar-menu-item" onclick="showVue('mes-cours');toggleAvatarMenu()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Mes formations
+        </div>
+        <div class="avatar-menu-sep"></div>
+        <div class="avatar-menu-item" onclick="seDeconnecter()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Se déconnecter
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════
+     VUE : ACCUEIL
+═══════════════════════════════ -->
+<div class="vue active" id="vue-accueil">
+<div class="page-accueil">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-contenu">
+      <div>
+        <div class="hero-eyebrow"><div class="hero-eyebrow-dot"></div><span>Plateforme officielle · Bamako, Mali</span></div>
+        <h1>Apprenez les compétences qui <em>changent</em> votre carrière</h1>
+        <p class="hero-sub">Plus de 48 formations professionnelles certifiantes, disponibles en ligne ou en présentiel à Bamako. Formateurs experts, projets réels, certificats reconnus.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="showVue('catalogue')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Explorer les formations
+          </button>
+          <button class="btn btn-outline" onclick="showVue('inscription')">Commencer gratuitement →</button>
+        </div>
+        <div class="hero-stats">
+          <div><div class="hero-stat-num">1 200+</div><div class="hero-stat-label">Apprenants formés</div></div>
+          <div><div class="hero-stat-num">48</div><div class="hero-stat-label">Formations</div></div>
+          <div><div class="hero-stat-num">96%</div><div class="hero-stat-label">Satisfaits</div></div>
+        </div>
+      </div>
+      <div class="hero-cartes">
+        <div class="hero-course-card" onclick="ouvrirCours(1)">
+          <div class="hero-course-icon" style="background:rgba(34,197,94,.15)">💻</div>
+          <div class="hero-course-info">
+            <div class="hero-course-title">Maîtriser Excel de A à Z</div>
+            <div class="hero-course-meta">Informatique · 12 leçons</div>
+            <div class="mini-progress"><div class="mini-progress-fill" style="width:70%"></div></div>
+          </div>
+          <span class="hero-course-arrow">›</span>
+        </div>
+        <div class="hero-course-card" onclick="ouvrirCours(2)">
+          <div class="hero-course-icon" style="background:rgba(59,130,246,.15)">🚀</div>
+          <div class="hero-course-info">
+            <div class="hero-course-title">Leadership & Management</div>
+            <div class="hero-course-meta">Management · 10 leçons</div>
+            <div class="mini-progress"><div class="mini-progress-fill" style="width:30%"></div></div>
+          </div>
+          <span class="hero-course-arrow">›</span>
+        </div>
+        <div class="hero-course-card" onclick="ouvrirCours(3)">
+          <div class="hero-course-icon" style="background:rgba(245,158,11,.15)">💰</div>
+          <div class="hero-course-info">
+            <div class="hero-course-title">Comptabilité & Fiscalité Mali</div>
+            <div class="hero-course-meta">Finance · 15 leçons</div>
+            <div class="mini-progress"><div class="mini-progress-fill" style="width:0%"></div></div>
+          </div>
+          <span class="hero-course-arrow">›</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATÉGORIES -->
+  <section class="section" style="background:var(--c-bg2);border-top:1px solid var(--c-border)">
+    <div class="section-max">
+      <div class="section-titre"><h2>Explorez par domaine</h2></div>
+      <div class="categories-grid">
+        <div class="cat-card" onclick="filtrerCat('Informatique')"><div class="cat-icon">💻</div><div class="cat-name">Informatique</div><div class="cat-count">12 formations</div></div>
+        <div class="cat-card" onclick="filtrerCat('Management')"><div class="cat-icon">🚀</div><div class="cat-name">Management</div><div class="cat-count">10 formations</div></div>
+        <div class="cat-card" onclick="filtrerCat('Finance')"><div class="cat-icon">💰</div><div class="cat-name">Finance</div><div class="cat-count">8 formations</div></div>
+        <div class="cat-card" onclick="filtrerCat('RH')"><div class="cat-icon">👥</div><div class="cat-name">Ressources Humaines</div><div class="cat-count">6 formations</div></div>
+        <div class="cat-card" onclick="filtrerCat('Marketing')"><div class="cat-icon">📣</div><div class="cat-name">Marketing Digital</div><div class="cat-count">7 formations</div></div>
+        <div class="cat-card" onclick="filtrerCat('Logistique')"><div class="cat-icon">📦</div><div class="cat-name">Logistique</div><div class="cat-count">5 formations</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMATIONS VEDETTES -->
+  <section class="section">
+    <div class="section-max">
+      <div class="section-titre">
+        <h2>Formations populaires</h2>
+        <a onclick="showVue('catalogue')">Voir tout →</a>
+      </div>
+      <div class="cours-grid" id="grid-vedettes"></div>
+    </div>
+  </section>
+
+  <!-- POURQUOI CIFOP -->
+  <section class="section" style="background:var(--c-bg2);border-top:1px solid var(--c-border);border-bottom:1px solid var(--c-border)">
+    <div class="section-max">
+      <div class="section-titre"><h2>Pourquoi choisir CIFOP Bamako ?</h2></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px">
+        <div style="background:var(--c-bg);border:1px solid var(--c-border);border-radius:var(--radius-lg);padding:26px">
+          <div style="font-size:30px;margin-bottom:14px">🏆</div>
+          <div style="font-size:15px;font-weight:700;color:var(--c-green);margin-bottom:8px">Formateurs experts</div>
+          <div style="font-size:14px;color:var(--c-muted);line-height:1.7">Praticiens avec +10 ans d'expérience dans leur domaine.</div>
+        </div>
+        <div style="background:var(--c-bg);border:1px solid var(--c-border);border-radius:var(--radius-lg);padding:26px">
+          <div style="font-size:30px;margin-bottom:14px">📜</div>
+          <div style="font-size:15px;font-weight:700;color:var(--c-green);margin-bottom:8px">Certificats reconnus</div>
+          <div style="font-size:14px;color:var(--c-muted);line-height:1.7">Attestations reconnues par les employeurs maliens et ouest-africains.</div>
+        </div>
+        <div style="background:var(--c-bg);border:1px solid var(--c-border);border-radius:var(--radius-lg);padding:26px">
+          <div style="font-size:30px;margin-bottom:14px">🌐</div>
+          <div style="font-size:15px;font-weight:700;color:var(--c-green);margin-bottom:8px">100% flexible</div>
+          <div style="font-size:14px;color:var(--c-muted);line-height:1.7">Apprenez à votre rythme, en ligne ou en présentiel à Bamako.</div>
+        </div>
+        <div style="background:var(--c-bg);border:1px solid var(--c-border);border-radius:var(--radius-lg);padding:26px">
+          <div style="font-size:30px;margin-bottom:14px">🎯</div>
+          <div style="font-size:15px;font-weight:700;color:var(--c-green);margin-bottom:8px">Projets pratiques</div>
+          <div style="font-size:14px;color:var(--c-muted);line-height:1.7">Chaque formation inclut des exercices et projets concrets à réaliser.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</div><!-- fin vue-accueil -->
+
+<!-- ═══════════════════════════════
+     VUE : CATALOGUE
+═══════════════════════════════ -->
+<div class="vue" id="vue-catalogue">
+<div style="padding-top:var(--nav-h)">
+  <div style="background:var(--c-bg2);border-bottom:1px solid var(--c-border);padding:40px 5%">
+    <div style="max-width:1200px;margin:0 auto">
+      <h1 style="font-size:clamp(24px,3vw,38px);font-weight:700;margin-bottom:10px">Toutes les formations</h1>
+      <p style="font-size:16px;color:var(--c-muted)" id="cat-subtitle">Découvrez nos programmes professionnels certifiants</p>
+    </div>
+  </div>
+  <div style="padding:36px 5%">
+    <div class="catalogue-layout">
+      <!-- SIDEBAR FILTRES -->
+      <div class="catalogue-sidebar">
+        <div class="filtre-bloc">
+          <div class="filtre-titre">Mode</div>
+          <div class="filtre-item"><input type="checkbox" id="f-enligne" onchange="filtrerCatalogue()"><label for="f-enligne">En ligne</label><span class="filtre-count">18</span></div>
+          <div class="filtre-item"><input type="checkbox" id="f-presentiel" onchange="filtrerCatalogue()"><label for="f-presentiel">Présentiel</label><span class="filtre-count">20</span></div>
+          <div class="filtre-item"><input type="checkbox" id="f-hybride" onchange="filtrerCatalogue()"><label for="f-hybride">Hybride</label><span class="filtre-count">10</span></div>
+        </div>
+        <div class="filtre-bloc">
+          <div class="filtre-titre">Niveau</div>
+          <div class="filtre-item"><input type="checkbox" id="f-debutant" onchange="filtrerCatalogue()"><label for="f-debutant">Débutant</label></div>
+          <div class="filtre-item"><input type="checkbox" id="f-intermediaire" onchange="filtrerCatalogue()"><label for="f-intermediaire">Intermédiaire</label></div>
+          <div class="filtre-item"><input type="checkbox" id="f-avance" onchange="filtrerCatalogue()"><label for="f-avance">Avancé</label></div>
+        </div>
+        <div class="filtre-bloc">
+          <div class="filtre-titre">Domaine</div>
+          <div class="filtre-item"><input type="checkbox" id="f-info" onchange="filtrerCatalogue()"><label for="f-info">Informatique</label></div>
+          <div class="filtre-item"><input type="checkbox" id="f-mgt" onchange="filtrerCatalogue()"><label for="f-mgt">Management</label></div>
+          <div class="filtre-item"><input type="checkbox" id="f-fin" onchange="filtrerCatalogue()"><label for="f-fin">Finance</label></div>
+          <div class="filtre-item"><input type="checkbox" id="f-rh" onchange="filtrerCatalogue()"><label for="f-rh">Ressources Humaines</label></div>
+          <div class="filtre-item"><input type="checkbox" id="f-mkt" onchange="filtrerCatalogue()"><label for="f-mkt">Marketing</label></div>
+          <div class="filtre-item"><input type="checkbox" id="f-log" onchange="filtrerCatalogue()"><label for="f-log">Logistique</label></div>
+        </div>
+      </div>
+      <!-- GRILLE COURS -->
+      <div class="catalogue-main">
+        <div class="catalogue-header">
+          <div class="catalogue-titre" id="catalogue-count">48 formations disponibles</div>
+          <div class="catalogue-tri">
+            <select onchange="trierCatalogue(this.value)" style="background:var(--c-surface);border:1px solid var(--c-border);color:var(--c-text);padding:8px 14px;border-radius:var(--radius);font-size:14px;cursor:pointer">
+              <option value="pop">Plus populaires</option>
+              <option value="recent">Plus récents</option>
+              <option value="prix-asc">Prix croissant</option>
+              <option value="prix-desc">Prix décroissant</option>
+            </select>
+          </div>
+        </div>
+        <div class="cours-grid" id="grid-catalogue"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════
+     VUE : DETAIL COURS
+═══════════════════════════════ -->
+<div class="vue" id="vue-detail">
+<div style="padding-top:0" id="detail-page-content">
+</div>
+</div>
+
+<!-- ═══════════════════════════════
+     VUE : LECTEUR VIDÉO
+═══════════════════════════════ -->
+<div class="vue" id="vue-player">
+<div style="padding-top:var(--nav-h);height:100vh;display:flex;flex-direction:column">
+  <!-- Mini nav du player -->
+  <div class="player-nav">
+    <button class="btn btn-ghost btn-sm" onclick="retourDetail()" style="flex-shrink:0">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      Retour au cours
+    </button>
+    <div class="player-nav-titre" id="player-cours-titre">Cours</div>
+    <div class="player-nav-progress">
+      <span id="player-pct-text">35%</span>
+      <div class="player-nav-bar"><div class="player-nav-bar-fill" id="player-nav-fill" style="width:35%"></div></div>
+    </div>
+  </div>
+
+  <!-- Layout player -->
+  <div class="player-layout" style="flex:1;overflow:hidden">
+
+    <!-- Zone principale -->
+    <div class="player-main">
+
+      <!-- Écran -->
+      <div class="player-screen" oncontextmenu="return false;" style="flex:1">
+        <div class="player-thumbnail" id="player-thumb" style="background-image:url('https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=900&q=80')"></div>
+        <button class="player-play-big" id="player-play-btn" onclick="togglePlayer()">
+          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="player-title-overlay">
+          <h3 id="player-lecon-titre">Leçon 3 : Tableaux croisés dynamiques avancés</h3>
+          <p id="player-lecon-sub">CIFOP Bamako · Formateur : Ibrahim Traoré</p>
+        </div>
+      </div>
+
+      <!-- Contrôles -->
+      <div class="player-controls">
+        <button class="ctrl-btn" onclick="leconPrec()" title="Précédente">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+        </button>
+        <button class="ctrl-btn" id="ctrl-play" onclick="togglePlayer()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" id="ctrl-play-icon"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <button class="ctrl-btn" onclick="leconSuiv()" title="Suivante">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        </button>
+        <div class="player-timeline" onclick="seekVideo(event)">
+          <div class="player-timeline-fill" id="player-timeline" style="width:35%"></div>
+        </div>
+        <span class="ctrl-time" id="ctrl-time">12:15 / 35:00</span>
+        <button class="ctrl-vol">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--c-muted)" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+        <button class="ctrl-speed" id="ctrl-speed" onclick="cycleSpeed()">1×</button>
+      </div>
+
+    </div><!-- fin player-main -->
+
+    <!-- SIDEBAR PLAYLIST -->
+    <div class="player-sidebar">
+      <div class="player-sidebar-header">
+        <h3 id="sidebar-cours-titre">Maîtriser Excel de A à Z</h3>
+        <p id="sidebar-lecons-count">12 leçons</p>
+        <div class="player-sidebar-progress">
+          <div class="sidebar-progress-bar"><div class="sidebar-progress-fill" id="sidebar-fill" style="width:35%"></div></div>
+          <div class="sidebar-progress-text" id="sidebar-pct">35% complété</div>
+        </div>
+      </div>
+      <div class="player-sidebar-list" id="player-playlist"></div>
+    </div>
+
+  </div>
+</div>
+</div><!-- fin vue-player -->
+
+<!-- ═══════════════════════════════
+     VUE : DASHBOARD
+═══════════════════════════════ -->
+<div class="vue" id="vue-dashboard">
+<div class="dashboard-layout">
+  <!-- Sidebar dashboard -->
+  <div class="dash-sidebar">
+    <div class="dash-sidebar-header">
+      <div class="dash-avatar" id="dash-avatar-initials">A</div>
+      <div class="dash-nom" id="dash-nom">Apprenant</div>
+      <div class="dash-email" id="dash-email">apprenant@cifop.ml</div>
+    </div>
+    <nav class="dash-sidebar-nav">
+      <div class="dash-nav-item active" onclick="showDashSection('tableau')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Tableau de bord
+      </div>
+      <div class="dash-nav-item" onclick="showDashSection('cours')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Mes formations
+      </div>
+      <div class="dash-nav-item" onclick="showDashSection('certificats')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+        Mes certificats
+      </div>
+      <div class="dash-nav-sep"></div>
+      <div class="dash-nav-item" onclick="showVue('catalogue')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Trouver une formation
+      </div>
+      <div class="dash-nav-item" onclick="seDeconnecter()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Se déconnecter
+      </div>
+    </nav>
+  </div>
+
+  <!-- Contenu dashboard -->
+  <div class="dash-main">
+
+    <!-- Tableau de bord -->
+    <div id="dash-section-tableau">
+      <div class="dash-welcome">
+        <h1>Bonjour, <span id="dash-prenom" style="color:var(--c-green)">Apprenant</span> 👋</h1>
+        <p>Continuez votre apprentissage — vous progressez bien !</p>
+      </div>
+      <div class="dash-stats">
+        <div class="dash-stat-card">
+          <div class="dash-stat-icon" style="background:var(--c-green-bg)">📚</div>
+          <div class="dash-stat-num" style="color:var(--c-green)">3</div>
+          <div class="dash-stat-label">Formations en cours</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-icon" style="background:rgba(59,130,246,.12)">⏱</div>
+          <div class="dash-stat-num" style="color:var(--c-blue)">24h</div>
+          <div class="dash-stat-label">Temps d'apprentissage</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-icon" style="background:rgba(245,158,11,.12)">🏅</div>
+          <div class="dash-stat-num" style="color:var(--c-gold)">1</div>
+          <div class="dash-stat-label">Certificat obtenu</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-icon" style="background:rgba(139,92,246,.12)">🔥</div>
+          <div class="dash-stat-num" style="color:var(--c-purple)">7j</div>
+          <div class="dash-stat-label">Série en cours</div>
+        </div>
+      </div>
+
+      <h2 style="font-size:18px;font-weight:700;margin-bottom:18px">Continuer l'apprentissage</h2>
+      <div class="mes-cours-grid" id="dash-mes-cours"></div>
+    </div>
+
+    <!-- Mes formations -->
+    <div id="dash-section-cours" style="display:none">
+      <h1 style="font-size:24px;font-weight:700;margin-bottom:6px">Mes formations</h1>
+      <p style="color:var(--c-muted);margin-bottom:28px">Toutes vos formations inscrites</p>
+      <div class="mes-cours-grid" id="dash-all-cours"></div>
+    </div>
+
+    <!-- Certificats -->
+    <div id="dash-section-certificats" style="display:none">
+      <h1 style="font-size:24px;font-weight:700;margin-bottom:6px">Mes certificats</h1>
+      <p style="color:var(--c-muted);margin-bottom:28px">Vos attestations de réussite</p>
+      <div class="certif-grid">
+        <div class="certif-card">
+          <div class="certif-icon">🏆</div>
+          <div class="certif-titre">Leadership & Management</div>
+          <div class="certif-date">Obtenu le 14 Avril 2025</div>
+          <div class="certif-dl">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Télécharger PDF
+          </div>
+        </div>
+        <div class="certif-card" style="opacity:.5;border-style:dashed">
+          <div class="certif-icon">🔒</div>
+          <div class="certif-titre">Excel Avancé</div>
+          <div class="certif-date" style="color:var(--c-dim)">En cours — 70%</div>
+          <div style="font-size:12px;color:var(--c-dim)">Terminez la formation pour obtenir le certificat</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div><!-- fin vue-dashboard -->
+
+<!-- ═══════════════════════════════
+     VUE : CONNEXION
+═══════════════════════════════ -->
+<div class="vue" id="vue-connexion">
+<div class="auth-page">
+  <div class="auth-left">
+    <div class="auth-left-content">
+      <div class="auth-left-logo" onclick="showVue('accueil')">
+        <div class="nav-logo-badge">CF</div>
+        <div>
+          <div style="font-size:16px;font-weight:700">CIFOP Bamako</div>
+        </div>
+      </div>
+      <h2>Reprenez votre <em>apprentissage</em> là où vous l'avez laissé</h2>
+      <p>Des milliers d'apprenants font confiance à CIFOP pour développer leurs compétences professionnelles.</p>
+      <div class="auth-features">
+        <div class="auth-feature">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Accédez à tous vos cours achetés
+        </div>
+        <div class="auth-feature">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Suivez votre progression en temps réel
+        </div>
+        <div class="auth-feature">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Téléchargez vos certificats de réussite
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form-box">
+      <h3>Se connecter</h3>
+      <p>Bon retour ! Entrez vos identifiants pour continuer.</p>
+      <div class="auth-erreur" id="conn-erreur">Identifiants incorrects. Veuillez réessayer.</div>
+      <div class="form-group">
+        <label class="form-label">Email ou téléphone</label>
+        <input class="form-input" type="text" id="conn-id" placeholder="email@exemple.com ou +223...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mot de passe</label>
+        <input class="form-input" type="password" id="conn-mdp" placeholder="••••••••">
+      </div>
+      <div style="text-align:right;margin:-8px 0 16px"><a style="font-size:13px;color:var(--c-green);cursor:pointer">Mot de passe oublié ?</a></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="seConnecter()">Se connecter</button>
+      <div class="auth-switch">Pas encore de compte ? <a onclick="showVue('inscription')">S'inscrire gratuitement</a></div>
+      <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--c-dim);background:var(--c-bg2);padding:10px;border-radius:var(--radius)">💡 Démo : <strong style="color:var(--c-text)">apprenant</strong> / <strong style="color:var(--c-text)">cifop2024</strong></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════
+     VUE : INSCRIPTION
+═══════════════════════════════ -->
+<div class="vue" id="vue-inscription">
+<div class="auth-page">
+  <div class="auth-left">
+    <div class="auth-left-content">
+      <div class="auth-left-logo" onclick="showVue('accueil')">
+        <div class="nav-logo-badge">CF</div>
+        <div><div style="font-size:16px;font-weight:700">CIFOP Bamako</div></div>
+      </div>
+      <h2>Commencez à <em>apprendre</em> dès aujourd'hui</h2>
+      <p>Rejoignez plus de 1 200 professionnels maliens qui ont déjà transformé leur carrière avec CIFOP.</p>
+      <div class="auth-features">
+        <div class="auth-feature">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Inscription gratuite en moins de 2 minutes
+        </div>
+        <div class="auth-feature">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Accès immédiat au catalogue complet
+        </div>
+        <div class="auth-feature">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Certificats professionnels reconnus
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form-box">
+      <h3>Créer un compte</h3>
+      <p>Rejoignez la communauté CIFOP Bamako gratuitement.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="form-group">
+          <label class="form-label">Prénom</label>
+          <input class="form-input" type="text" id="ins-prenom" placeholder="Moussa">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nom</label>
+          <input class="form-input" type="text" id="ins-nom" placeholder="Coulibaly">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="ins-email" placeholder="email@exemple.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Téléphone</label>
+        <input class="form-input" type="tel" id="ins-tel" placeholder="+223 XX XX XX XX">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mot de passe</label>
+        <input class="form-input" type="password" id="ins-mdp" placeholder="Minimum 8 caractères">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="sInscrire()">Créer mon compte</button>
+      <div class="auth-switch">Déjà un compte ? <a onclick="showVue('connexion')">Se connecter</a></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- VUE PARCOURS (simple) -->
+<div class="vue" id="vue-parcours">
+<div style="padding-top:var(--nav-h)">
+  <div style="background:var(--c-bg2);border-bottom:1px solid var(--c-border);padding:50px 5%">
+    <div style="max-width:800px;margin:0 auto;text-align:center">
+      <h1 style="font-size:38px;font-weight:700;margin-bottom:14px">Parcours de formation</h1>
+      <p style="font-size:17px;color:var(--c-muted)">Suivez un parcours guidé pour maîtriser un domaine complet</p>
+    </div>
+  </div>
+  <div style="padding:50px 5%;max-width:1000px;margin:0 auto">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px">
+      <div style="background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer" onclick="showVue('catalogue')">
+        <div style="height:120px;background:linear-gradient(135deg,#065f46,#059669);display:flex;align-items:center;justify-content:center;font-size:44px">💻</div>
+        <div style="padding:22px">
+          <div class="badge badge-green" style="margin-bottom:10px">5 cours</div>
+          <div style="font-size:17px;font-weight:700;margin-bottom:8px">Développeur Web Complet</div>
+          <div style="font-size:14px;color:var(--c-muted);line-height:1.6;margin-bottom:16px">De HTML/CSS à React, maîtrisez le développement web moderne.</div>
+          <button class="btn btn-outline btn-sm">Voir le parcours</button>
+        </div>
+      </div>
+      <div style="background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer" onclick="showVue('catalogue')">
+        <div style="height:120px;background:linear-gradient(135deg,#1e3a5f,#2563eb);display:flex;align-items:center;justify-content:center;font-size:44px">🚀</div>
+        <div style="padding:22px">
+          <div class="badge badge-blue" style="margin-bottom:10px">4 cours</div>
+          <div style="font-size:17px;font-weight:700;margin-bottom:8px">Manager Opérationnel</div>
+          <div style="font-size:14px;color:var(--c-muted);line-height:1.6;margin-bottom:16px">Leadership, gestion de projet et communication professionnelle.</div>
+          <button class="btn btn-outline btn-sm">Voir le parcours</button>
+        </div>
+      </div>
+      <div style="background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer" onclick="showVue('catalogue')">
+        <div style="height:120px;background:linear-gradient(135deg,#451a03,#d97706);display:flex;align-items:center;justify-content:center;font-size:44px">💰</div>
+        <div style="padding:22px">
+          <div class="badge badge-gold" style="margin-bottom:10px">4 cours</div>
+          <div style="font-size:17px;font-weight:700;margin-bottom:8px">Comptable Expert Mali</div>
+          <div style="font-size:14px;color:var(--c-muted);line-height:1.6;margin-bottom:16px">Comptabilité OHADA, fiscalité malienne et analyse financière.</div>
+          <button class="btn btn-outline btn-sm">Voir le parcours</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"><span class="toast-icon">✓</span><span id="toast-msg">Action effectuée</span></div>
+
+<!-- ════════════════════════ SCRIPT ════════════════════════ -->
+<script>
+/* ═══════ DONNÉES ═══════ */
+const COURS = [
+  {id:1,emoji:'💻',titre:'Maîtriser Excel de A à Z',categorie:'Informatique',mode:'En ligne',niveau:'Débutant',duree:'8h',lecons:12,prix:75000,note:4.8,etudiants:340,instructeur:'Ibrahim Traoré',vedette:true,
+   couleur:'linear-gradient(135deg,#065f46,#059669)',
+   progress:70,
+   description:"Maîtrisez Excel de zéro à expert avec des formules avancées, tableaux croisés dynamiques et macros VBA. Formation pratique avec projets réels.",
+   apprentissages:["Fonctions avancées INDEX, MATCH, SI imbriqués","Tableaux croisés dynamiques professionnels","Graphiques et visualisations de données","Introduction aux Macros VBA","Power Query pour l'import automatique","Tableaux de bord interactifs"],
+   chapitres:[
+     {titre:"Les bases d'Excel",lecons:[{titre:"Introduction et interface",dur:"5:00",fait:true},{titre:"Saisie et mise en forme",dur:"12:00",fait:true}]},
+     {titre:"Formules et fonctions",lecons:[{titre:"RECHERCHEV et INDEX/MATCH",dur:"28:00",fait:true},{titre:"Fonctions SI imbriquées",dur:"22:00",fait:false},{titre:"Fonctions DATE et TEXTE",dur:"18:00",fait:false}]},
+     {titre:"Tableaux croisés dynamiques",lecons:[{titre:"Créer son premier TCD",dur:"20:00",fait:false},{titre:"TCD avancés et groupements",dur:"35:00",fait:false}]},
+     {titre:"Graphiques professionnels",lecons:[{titre:"Types de graphiques",dur:"15:00",fait:false},{titre:"Graphiques combinés",dur:"22:00",fait:false}]},
+     {titre:"Macros et VBA",lecons:[{titre:"Enregistrer une macro",dur:"18:00",fait:false},{titre:"Bases du VBA",dur:"42:00",fait:false}]},
+   ],
+   thumb:'https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=900&q=80'},
+
+  {id:2,emoji:'🚀',titre:'Leadership & Management d\'équipe',categorie:'Management',mode:'Présentiel',niveau:'Intermédiaire',duree:'6h',lecons:10,prix:120000,note:4.9,etudiants:280,instructeur:'Amadou Coulibaly',vedette:true,
+   couleur:'linear-gradient(135deg,#1e3a5f,#2563eb)',
+   progress:100,
+   description:"Devenez un leader inspirant et apprenez à manager des équipes performantes dans le contexte africain.",
+   apprentissages:["Styles de leadership situationnel","Motiver et fédérer une équipe","Gestion des conflits","Délégation efficace","Prise de décision sous pression","Communication assertive"],
+   chapitres:[
+     {titre:"Fondements du leadership",lecons:[{titre:"Qu'est-ce qu'un leader ?",dur:"15:00",fait:true},{titre:"Les styles de leadership",dur:"25:00",fait:true}]},
+     {titre:"Manager son équipe",lecons:[{titre:"Motiver et engager",dur:"30:00",fait:true},{titre:"Déléguer efficacement",dur:"22:00",fait:true},{titre:"Gérer les conflits",dur:"28:00",fait:true}]},
+   ],
+   thumb:'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=900&q=80'},
+
+  {id:3,emoji:'💰',titre:'Comptabilité & Fiscalité Malienne',categorie:'Finance',mode:'Présentiel',niveau:'Intermédiaire',duree:'10h',lecons:15,prix:130000,note:4.7,etudiants:195,instructeur:'Mariam Konaté',vedette:true,
+   couleur:'linear-gradient(135deg,#451a03,#d97706)',
+   progress:0,
+   description:"Maîtrisez la comptabilité OHADA révisée et la fiscalité malienne pour gérer efficacement vos obligations comptables.",
+   apprentissages:["Plan comptable OHADA révisé","TVA et impôts maliens","Clôture des comptes","États financiers","Analyse financière","Relations avec l'Administration fiscale"],
+   chapitres:[
+     {titre:"Introduction à la comptabilité",lecons:[{titre:"Le plan comptable OHADA",dur:"20:00",fait:false},{titre:"Principes comptables",dur:"18:00",fait:false}]},
+     {titre:"La fiscalité au Mali",lecons:[{titre:"TVA : base et taux",dur:"25:00",fait:false},{titre:"Impôt sur les sociétés",dur:"30:00",fait:false}]},
+   ],
+   thumb:'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=900&q=80'},
+
+  {id:4,emoji:'📊',titre:'Gestion de Projet — Préparation PMP',categorie:'Management',mode:'Hybride',niveau:'Avancé',duree:'14h',lecons:18,prix:150000,note:4.8,etudiants:156,instructeur:'Fatoumata Diallo',vedette:true,
+   couleur:'linear-gradient(135deg,#2d1b69,#7c3aed)',
+   progress:30,
+   description:"Préparez la certification PMP et maîtrisez les méthodes Agile et classique pour gérer n'importe quel projet.",
+   apprentissages:["Cycle de vie d'un projet","Planification et WBS","Gestion des risques","Méthodes Agile et Scrum","Parties prenantes","Gestion des délais et budgets"],
+   chapitres:[
+     {titre:"Fondements",lecons:[{titre:"Qu'est-ce que la gestion de projet ?",dur:"18:00",fait:true},{titre:"Les 5 groupes de processus PMI",dur:"25:00",fait:true}]},
+     {titre:"Planification",lecons:[{titre:"Décomposer en WBS",dur:"32:00",fait:false},{titre:"Estimation des délais",dur:"28:00",fait:false}]},
+     {titre:"Méthodes Agile",lecons:[{titre:"Introduction à Scrum",dur:"40:00",fait:false},{titre:"Sprint planning et review",dur:"35:00",fait:false}]},
+   ],
+   thumb:'https://images.unsplash.com/photo-1552664730-d307ca884978?w=900&q=80'},
+
+  {id:5,emoji:'📣',titre:'Marketing Digital & Réseaux Sociaux',categorie:'Marketing',mode:'En ligne',niveau:'Débutant',duree:'5h',lecons:8,prix:80000,note:4.6,etudiants:412,instructeur:'Salimata Touré',vedette:false,
+   couleur:'linear-gradient(135deg,#7f1d1d,#dc2626)',
+   progress:0,
+   description:"Créez des campagnes digitales efficaces et gérez vos réseaux sociaux professionnellement.",
+   apprentissages:["Stratégie de contenu","Facebook et Instagram Ads","Google Ads","Analytics et ROI","Community management"],
+   chapitres:[{titre:"Bases du marketing digital",lecons:[{titre:"Stratégie digitale",dur:"20:00",fait:false}]}],
+   thumb:'https://images.unsplash.com/photo-1611926653458-09294b3142bf?w=900&q=80'},
+
+  {id:6,emoji:'👥',titre:'Recrutement & Gestion des RH',categorie:'RH',mode:'Présentiel',niveau:'Intermédiaire',duree:'8h',lecons:11,prix:110000,note:4.7,etudiants:134,instructeur:'Aminata Sissoko',vedette:false,
+   couleur:'linear-gradient(135deg,#064e3b,#10b981)',
+   progress:0,
+   description:"Maîtrisez le recrutement et la gestion des ressources humaines dans le contexte malien.",
+   apprentissages:["Processus de recrutement","Entretiens et évaluation","Droit du travail malien","Onboarding","Gestion des performances"],
+   chapitres:[{titre:"Le recrutement",lecons:[{titre:"Définir le poste",dur:"15:00",fait:false}]}],
+   thumb:'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=900&q=80'},
+
+  {id:7,emoji:'🌐',titre:'Développement Web HTML/CSS/JavaScript',categorie:'Informatique',mode:'En ligne',niveau:'Débutant',duree:'20h',lecons:24,prix:100000,note:4.9,etudiants:521,instructeur:'Ibrahim Traoré',vedette:false,
+   couleur:'linear-gradient(135deg,#0c4a6e,#0284c7)',
+   progress:0,
+   description:"Apprenez à créer des sites web modernes et responsives de zéro.",
+   apprentissages:["HTML5 et CSS3 modernes","JavaScript et DOM","Responsive design","Bootstrap 5","Introduction à React"],
+   chapitres:[{titre:"HTML5",lecons:[{titre:"Structure d'une page web",dur:"20:00",fait:false}]}],
+   thumb:'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=900&q=80'},
+
+  {id:8,emoji:'📦',titre:'Supply Chain & Logistique',categorie:'Logistique',mode:'Présentiel',niveau:'Intermédiaire',duree:'10h',lecons:13,prix:125000,note:4.5,etudiants:98,instructeur:'Oumar Bagayoko',vedette:false,
+   couleur:'linear-gradient(135deg,#1c1917,#78716c)',
+   progress:0,
+   description:"Maîtrisez la chaîne logistique et la gestion des stocks dans un contexte africain.",
+   apprentissages:["Gestion des stocks","Approvisionnement","Transport et Incoterms","Douanes au Mali","KPIs logistiques"],
+   chapitres:[{titre:"La supply chain",lecons:[{titre:"Introduction à la logistique",dur:"18:00",fait:false}]}],
+   thumb:'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=900&q=80'},
+];
+
+/* ═══════ STATE ═══════ */
+let currentUser = null;
+let coursActuel = null;
+let leconActuelle = 0;
+let chapActuel = 0;
+let playing = false;
+let progress = 35;
+let interval = null;
+let speedIdx = 0;
+const SPEEDS = ['1×','1.25×','1.5×','2×'];
+let mesCoursIds = [1,2,4];
+
+/* ═══════ NAVIGATION ═══════ */
+function showVue(id) {
+  document.querySelectorAll('.vue').forEach(v=>v.classList.remove('active'));
+  document.getElementById('vue-'+id)?.classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  const nl = document.getElementById('nl-'+id);
+  if(nl) nl.classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='accueil') renderVedettes();
+  if(id==='catalogue') renderCatalogue();
+  if(id==='dashboard') renderDashboard();
+}
+
+/* ═══════ CARTES COURS ═══════ */
+function etoiles(n){
+  let s='';
+  for(let i=1;i<=5;i++) s+=`<span class="star">${i<=Math.floor(n)?'★':'☆'}</span>`;
+  return s;
+}
+
+function badgeNiveau(n){
+  const m={Débutant:'badge-green',Intermédiaire:'badge-blue',Avancé:'badge-gold'};
+  return `<span class="badge ${m[n]||'badge-green'}">${n}</span>`;
+}
+
+function creerCarte(c,showProgress=false){
+  const pc = c.progress||0;
+  return `
+  <div class="cours-card" onclick="ouvrirCours(${c.id})">
+    <div class="cours-card-thumb">
+      <div class="cours-card-thumb-bg" style="background:${c.couleur}"></div>
+      <div class="cours-card-thumb-emoji">${c.emoji}</div>
+      <div class="cours-card-badge">${badgeNiveau(c.niveau)}</div>
+      <div class="cours-card-duration">⏱ ${c.duree}</div>
+    </div>
+    <div class="cours-card-body">
+      <div class="cours-card-categorie">${c.categorie}</div>
+      <div class="cours-card-titre">${c.titre}</div>
+      <div class="cours-card-instructor">
+        <div class="instructor-avatar">${c.instructeur.charAt(0)}</div>
+        <span>${c.instructeur}</span>
+      </div>
+      <div class="cours-card-footer">
+        <div>
+          <div class="stars">${etoiles(c.note)}<span class="stars-count">${c.note} (${c.etudiants})</span></div>
+        </div>
+        <div class="cours-card-prix">${c.prix.toLocaleString('fr-FR')} <span>FCFA</span></div>
+      </div>
+      ${showProgress?`<div class="cours-card-progress">
+        <div class="progress-label"><span>${pc===100?'✅ Terminé':pc+'% complété'}</span><span>${c.lecons} leçons</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pc}%"></div></div>
+      </div>`:''}
+    </div>
+  </div>`;
+}
+
+function renderVedettes(){
+  const g=document.getElementById('grid-vedettes');
+  if(!g)return;
+  g.innerHTML=COURS.filter(c=>c.vedette).map(c=>creerCarte(c)).join('');
+}
+
+function renderCatalogue(filtre=null){
+  const g=document.getElementById('grid-catalogue');
+  if(!g)return;
+  let liste=filtre?COURS.filter(c=>c.categorie===filtre):COURS;
+  g.innerHTML=liste.map(c=>creerCarte(c)).join('');
+  const cnt=document.getElementById('catalogue-count');
+  if(cnt) cnt.textContent=liste.length+' formations disponibles';
+  const sub=document.getElementById('cat-subtitle');
+  if(sub) sub.textContent=filtre?`Formations en ${filtre}`:'Découvrez nos programmes professionnels certifiants';
+}
+
+function filtrerCat(cat){
+  showVue('catalogue');
+  renderCatalogue(cat);
+}
+
+function filtrerCatalogue(){renderCatalogue();}
+function trierCatalogue(v){renderCatalogue();}
+
+/* ═══════ DÉTAIL COURS ═══════ */
+function ouvrirCours(id){
+  coursActuel=COURS.find(c=>c.id===id);
+  if(!coursActuel)return;
+  const c=coursActuel;
+
+  const inclusions=[
+    {t:`${c.lecons} leçons vidéo`},{t:"Projets pratiques corrigés"},
+    {t:"Accès à vie aux contenus"},{t:"Certificat de réussite"},
+    {t:"Support formateur inclus"},
+  ];
+
+  const chapHtml=c.chapitres.map((ch,ci)=>{
+    const nFait=ch.lecons.filter(l=>l.fait).length;
+    const lHtml=ch.lecons.map((l,li)=>`
+      <div class="lecon-item" onclick="lancerPlayer(${ci},${li})">
+        <div class="lecon-icon ${l.fait?'done':''}">
+          ${l.fait?
+            `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`:
+            `<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>`}
+        </div>
+        <div style="flex:1">
+          <div class="lecon-titre">${l.titre}</div>
+        </div>
+        <div class="lecon-duration">${l.dur}</div>
+        ${!currentUser?'<span class="lecon-lock">🔒</span>':''}
+      </div>`).join('');
+    return `
+      <div class="chapitre" id="chap-${ci}">
+        <div class="chapitre-entete" onclick="toggleChap(${ci})">
+          <div class="chapitre-num">${ci+1}</div>
+          <div class="chapitre-titre">${ch.titre}</div>
+          <div class="chapitre-info">${ch.lecons.length} leçons · ${nFait}/${ch.lecons.length} faites</div>
+          <span class="chapitre-arrow">▾</span>
+        </div>
+        <div class="chapitre-lecons">${lHtml}</div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('detail-page-content').innerHTML=`
+  <div class="detail-hero">
+    <div class="detail-hero-inner">
+      <div>
+        <div class="detail-breadcrumb">
+          <span onclick="showVue('catalogue')">Formations</span>
+          <span class="sep">/</span>
+          <span onclick="showVue('catalogue')">${c.categorie}</span>
+          <span class="sep">/</span>
+          <span style="color:var(--c-text)">${c.titre.substring(0,30)}…</span>
+        </div>
+        <h1>${c.titre}</h1>
+        <p class="detail-desc">${c.description}</p>
+        <div class="detail-meta-row">
+          <div class="detail-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ${c.duree} de contenu
+          </div>
+          <div class="detail-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            ${c.lecons} leçons
+          </div>
+          <div class="detail-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            ${c.etudiants} étudiants
+          </div>
+          <div class="detail-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            ${c.note}/5 (${c.etudiants} avis)
+          </div>
+          ${badgeNiveau(c.niveau)}
+          <span class="badge ${c.mode==='En ligne'?'badge-green':c.mode==='Présentiel'?'badge-gold':'badge-blue'}">${c.mode}</span>
+        </div>
+        <div class="detail-instructor-row">
+          <div class="detail-instructor-avatar">${c.instructeur.charAt(0)}</div>
+          <div>
+            <div class="detail-instructor-name">${c.instructeur}</div>
+            <div class="detail-instructor-role">Formateur expert CIFOP · ${c.categorie}</div>
+          </div>
+        </div>
+      </div>
+      <!-- Carte inscription -->
+      <div class="detail-card">
+        <div class="detail-card-thumb">
+          <div class="detail-card-thumb-bg" style="background:${c.couleur}"></div>
+          <div class="detail-card-thumb-emoji">${c.emoji}</div>
+        </div>
+        <div class="detail-card-body">
+          <div class="detail-prix">${c.prix.toLocaleString('fr-FR')}</div>
+          <div class="detail-prix-fcfa">Francs CFA (FCFA)</div>
+          <div style="margin:18px 0;display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:15px" onclick="sInscrireCours(${c.id})">
+              ${currentUser?'Accéder au cours →':'S\'inscrire à cette formation'}
+            </button>
+            <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center" onclick="showVue('connexion')">Demander un devis</button>
+          </div>
+          <div class="detail-card-includes">
+            ${inclusions.map(i=>`
+            <div class="include-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              ${i.t}
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Corps de la page détail -->
+  <div class="detail-corps">
+    <div>
+      <!-- Ce qu'on apprend -->
+      <div class="detail-section-title">Ce que vous allez apprendre</div>
+      <div class="apprentissage-grid">
+        ${c.apprentissages.map(a=>`
+        <div class="apprentissage-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          ${a}
+        </div>`).join('')}
+      </div>
+      <!-- Chapitres -->
+      <div class="detail-section-title">Programme du cours</div>
+      ${chapHtml}
+    </div>
+    <!-- Colonne vide à droite pour équilibre -->
+    <div></div>
+  </div>`;
+
+  showVue('detail');
+  document.getElementById('vue-detail').scrollTop=0;
+}
+
+function toggleChap(i){
+  document.getElementById('chap-'+i).classList.toggle('open');
+}
+
+/* ═══════ LECTEUR VIDÉO ═══════ */
+function lancerPlayer(chapIdx,leconIdx){
+  if(!currentUser){showVue('connexion');return;}
+  chapActuel=chapIdx;
+  leconActuelle=leconIdx;
+  playing=false;
+  progress=chapIdx===0&&leconIdx===2?35:0;
+  renderPlayer();
+  showVue('player');
+}
+
+function renderPlayer(){
+  const c=coursActuel;
+  if(!c)return;
+  // Titre player
+  const titreEl=document.getElementById('player-cours-titre');
+  if(titreEl)titreEl.textContent=c.titre;
+  const sbTitre=document.getElementById('sidebar-cours-titre');
+  if(sbTitre)sbTitre.textContent=c.titre;
+  // Nb leçons
+  const totalLecons=c.chapitres.reduce((a,ch)=>a+ch.lecons.length,0);
+  const sbCount=document.getElementById('sidebar-lecons-count');
+  if(sbCount)sbCount.textContent=totalLecons+' leçons';
+  // Thumbnail
+  const thumb=document.getElementById('player-thumb');
+  if(thumb)thumb.style.backgroundImage=`url('${c.thumb}')`;
+  // Leçon courante
+  const lec=c.chapitres[chapActuel]?.lecons[leconActuelle];
+  if(lec){
+    const lt=document.getElementById('player-lecon-titre');
+    if(lt)lt.textContent=`Module ${chapActuel+1}.${leconActuelle+1} : ${lec.titre}`;
+    const ls=document.getElementById('player-lecon-sub');
+    if(ls)ls.textContent=`CIFOP Bamako · Formateur : ${c.instructeur}`;
+    const ct=document.getElementById('ctrl-time');
+    if(ct)ct.textContent=`00:00 / ${lec.dur}`;
+  }
+  // Progression
+  const pct=Math.round(c.progress||0);
+  const fillEl=document.getElementById('sidebar-fill');
+  if(fillEl)fillEl.style.width=pct+'%';
+  const pctEl=document.getElementById('sidebar-pct');
+  if(pctEl)pctEl.textContent=pct+'% complété';
+  const navFill=document.getElementById('player-nav-fill');
+  if(navFill)navFill.style.width=pct+'%';
+  const navPct=document.getElementById('player-pct-text');
+  if(navPct)navPct.textContent=pct+'%';
+  const tl=document.getElementById('player-timeline');
+  if(tl)tl.style.width=progress+'%';
+  // Playlist
+  const pl=document.getElementById('player-playlist');
+  if(!pl)return;
+  let html='';
+  c.chapitres.forEach((ch,ci)=>{
+    html+=`<div class="sb-chapitre">
+      <div class="sb-chapitre-titre">${ci+1}. ${ch.titre}</div>
+      ${ch.lecons.map((l,li)=>`
+      <div class="sb-lecon ${ci===chapActuel&&li===leconActuelle?'active':''}" onclick="changerLecon(${ci},${li})">
+        <div class="sb-lecon-num">${ci*10+li+1}</div>
+        <div class="sb-lecon-info">
+          <div class="sb-lecon-titre">${l.titre}</div>
+          <div class="sb-lecon-dur">▶ ${l.dur}</div>
+        </div>
+        <div class="sb-lecon-check ${l.fait?'done':''}"></div>
+      </div>`).join('')}
+    </div>`;
+  });
+  pl.innerHTML=html;
+}
+
+function changerLecon(ci,li){
+  chapActuel=ci;leconActuelle=li;
+  if(interval){clearInterval(interval);interval=null;}
+  playing=false;progress=0;
+  const pi=document.getElementById('player-play-btn');
+  if(pi)pi.innerHTML='<svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+  const ci2=document.getElementById('ctrl-play-icon');
+  if(ci2)ci2.setAttribute('points','5 3 19 12 5 21 5 3');
+  const tl=document.getElementById('player-timeline');
+  if(tl)tl.style.width='0%';
+  renderPlayer();
+}
+
+function togglePlayer(){
+  playing=!playing;
+  const playIcon='<svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+  const pauseIcon='<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="6" y1="4" x2="6" y2="20"/><line x1="18" y1="4" x2="18" y2="20"/></svg>';
+  const pi=document.getElementById('player-play-btn');
+  if(pi)pi.innerHTML=playing?pauseIcon:playIcon;
+  if(playing){
+    interval=setInterval(()=>{
+      progress=Math.min(progress+0.3,100);
+      const tl=document.getElementById('player-timeline');
+      if(tl)tl.style.width=progress+'%';
+      if(progress>=100){clearInterval(interval);playing=false;if(pi)pi.innerHTML=playIcon;}
+    },300);
+  }else{
+    if(interval){clearInterval(interval);interval=null;}
+  }
+}
+
+function seekVideo(e){
+  const bar=e.currentTarget;
+  const rect=bar.getBoundingClientRect();
+  progress=Math.max(0,Math.min(100,((e.clientX-rect.left)/rect.width)*100));
+  const tl=document.getElementById('player-timeline');
+  if(tl)tl.style.width=progress+'%';
+}
+
+function leconPrec(){
+  if(leconActuelle>0){changerLecon(chapActuel,leconActuelle-1);}
+  else if(chapActuel>0){const prevCh=coursActuel.chapitres[chapActuel-1];changerLecon(chapActuel-1,prevCh.lecons.length-1);}
+}
+function leconSuiv(){
+  const ch=coursActuel.chapitres[chapActuel];
+  if(leconActuelle<ch.lecons.length-1){changerLecon(chapActuel,leconActuelle+1);}
+  else if(chapActuel<coursActuel.chapitres.length-1){changerLecon(chapActuel+1,0);}
+}
+function cycleSpeed(){
+  speedIdx=(speedIdx+1)%SPEEDS.length;
+  const btn=document.getElementById('ctrl-speed');
+  if(btn)btn.textContent=SPEEDS[speedIdx];
+}
+function retourDetail(){
+  if(interval){clearInterval(interval);interval=null;}
+  showVue('detail');
+}
+
+/* ═══════ DASHBOARD ═══════ */
+function renderDashboard(){
+  if(!currentUser)return;
+  const mesCours=COURS.filter(c=>mesCoursIds.includes(c.id));
+
+  ['dash-mes-cours','dash-all-cours'].forEach(id=>{
+    const g=document.getElementById(id);
+    if(!g)return;
+    g.innerHTML=mesCours.map(c=>`
+      <div class="mon-cours-card" onclick="ouvrirCours(${c.id})">
+        <div class="mon-cours-thumb">
+          <div class="mon-cours-thumb-bg" style="background:${c.couleur}"></div>
+          <div class="mon-cours-thumb-emoji">${c.emoji}</div>
+        </div>
+        <div class="mon-cours-body">
+          <div class="mon-cours-titre">${c.titre}</div>
+          <div class="mon-cours-progress">
+            <div class="progress-label">
+              <span style="color:${c.progress===100?'var(--c-green)':'var(--c-muted)'}">${c.progress===100?'✅ Terminé':c.progress+'%'}</span>
+              <span>${c.lecons} leçons</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${c.progress||0}%"></div></div>
+          </div>
+          <div class="mon-cours-footer">
+            <span style="font-size:12px;color:var(--c-muted)">${c.instructeur}</span>
+            <button class="reprendre-btn" onclick="event.stopPropagation();lancerPlayer(0,0)">${c.progress>0&&c.progress<100?'▶ Reprendre':'▶ Commencer'}</button>
+          </div>
+        </div>
+      </div>`).join('');
+  });
+}
+
+function showDashSection(sec){
+  ['tableau','cours','certificats'].forEach(s=>{
+    const el=document.getElementById('dash-section-'+s);
+    if(el)el.style.display=s===sec?'block':'none';
+  });
+  document.querySelectorAll('.dash-nav-item').forEach((el,i)=>{
+    el.classList.toggle('active',['tableau','cours','certificats','',''].indexOf(sec)===i);
+  });
+}
+
+/* ═══════ AUTHENTIFICATION ═══════ */
+function seConnecter(){
+  const id=document.getElementById('conn-id').value.trim();
+  const mdp=document.getElementById('conn-mdp').value.trim();
+  const err=document.getElementById('conn-erreur');
+
+  if((id==='apprenant'||id.includes('@')||id.startsWith('+'))&&mdp==='cifop2024'){
+    const prenom=id==='apprenant'?'Apprenant':id.split('@')[0].charAt(0).toUpperCase()+id.split('@')[0].slice(1);
+    currentUser={prenom,email:id.includes('@')?id:'apprenant@cifop.ml'};
+    majNavUser(prenom);
+    err.classList.remove('visible');
+    toast('Bienvenue, '+prenom+' ! 👋','success');
+    showVue('dashboard');
+  }else{
+    err.classList.add('visible');
+  }
+}
+
+function sInscrire(){
+  const prenom=document.getElementById('ins-prenom').value.trim();
+  const nom=document.getElementById('ins-nom').value.trim();
+  const email=document.getElementById('ins-email').value.trim();
+  if(!prenom||!nom||!email){alert('Veuillez remplir tous les champs obligatoires.');return;}
+  currentUser={prenom,email};
+  majNavUser(prenom);
+  toast('Compte créé avec succès ! Bienvenue '+prenom+' 🎉','success');
+  showVue('dashboard');
+}
+
+function sInscrireCours(id){
+  if(!currentUser){showVue('connexion');return;}
+  if(!mesCoursIds.includes(id)){mesCoursIds.push(id);}
+  toast('Formation ajoutée à votre espace apprenant ! ✅','success');
+  lancerPlayer(0,0);
+}
+
+function seDeconnecter(){
+  currentUser=null;
+  document.getElementById('nav-user-zone').style.display='none';
+  document.getElementById('nav-auth-btns').style.display='flex';
+  toast('Déconnexion réussie','info');
+  showVue('accueil');
+}
+
+function majNavUser(prenom){
+  document.getElementById('nav-auth-btns').style.display='none';
+  document.getElementById('nav-user-zone').style.display='block';
+  const initiale=prenom.charAt(0).toUpperCase();
+  const navAvatar=document.getElementById('nav-avatar-initiale');
+  if(navAvatar)navAvatar.textContent=initiale;
+  const dashAvatar=document.getElementById('dash-avatar-initials');
+  if(dashAvatar)dashAvatar.textContent=initiale;
+  const dashNom=document.getElementById('dash-nom');
+  if(dashNom)dashNom.textContent=prenom;
+  const dashPrenom=document.getElementById('dash-prenom');
+  if(dashPrenom)dashPrenom.textContent=prenom;
+}
+
+function toggleAvatarMenu(){
+  document.getElementById('avatar-menu').classList.toggle('open');
+}
+
+document.addEventListener('click',e=>{
+  const zone=document.getElementById('nav-user-zone');
+  if(zone&&!zone.contains(e.target)){
+    document.getElementById('avatar-menu').classList.remove('open');
+  }
+});
+
+/* ═══════ RECHERCHE NAV ═══════ */
+function rechercheNav(){
+  const q=document.getElementById('nav-search-input').value.trim();
+  if(q.length>2){showVue('catalogue');renderCatalogue();}
+}
+
+/* ═══════ TOAST ═══════ */
+let toastTimer=null;
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');
+  const m=document.getElementById('toast-msg');
+  t.className='toast toast-'+type;
+  m.textContent=msg;
+  t.classList.add('show');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+/* ═══════ INIT ═══════ */
+renderVedettes();
+</script>
+</body>
+</html>
